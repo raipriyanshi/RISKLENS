@@ -66,3 +66,24 @@ def test_insufficient_information_when_ocr_unavailable():
     assert score == 0
     assert triggered == []
     assert len(failed) == 1
+
+
+def test_user_registration_and_login(client):
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "full_name": "Priyanshi Rai",
+            "email": "priyanshi@example.com",
+            "password": "securepassword123",
+        },
+    )
+    assert reg.status_code == 201
+    assert reg.json()["email"] == "priyanshi@example.com"
+    assert reg.json()["access_token"]
+
+    login = client.post(
+        "/api/auth/user-login",
+        json={"email": "priyanshi@example.com", "password": "securepassword123"},
+    )
+    assert login.status_code == 200
+    assert login.json()["full_name"] == "Priyanshi Rai"

@@ -113,6 +113,18 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ username, password }),
     }),
+  registerUser: (full_name, email, password) =>
+    request('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ full_name, email, password }),
+    }),
+  loginUser: (email, password) =>
+    request('/api/auth/user-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password }),
+    }),
   getCurrentAdmin: () => request('/api/auth/me', { auth: true }),
   getAdminSettings: () => request('/api/admin/settings', { auth: true }),
   updateAdminSettings: (payload) =>

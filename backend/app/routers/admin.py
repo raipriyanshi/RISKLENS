@@ -1,15 +1,18 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 
-from ..auth import create_access_token, require_admin, verify_admin_credentials
+from ..auth import create_access_token, hash_password, require_admin, verify_admin_credentials, verify_password
 from ..config import get_settings
-from ..database import get_runtime_config, update_runtime_config
+from ..database import create_user, get_runtime_config, get_user_by_email, update_runtime_config
 from ..schemas import (
     AdminSettingsPublic,
     AdminSettingsUpdate,
     LoginRequest,
     LoginResponse,
+    RegisterRequest,
     RuleConfig,
     RuleUpdateRequest,
+    UserAuthResponse,
+    UserLoginRequest,
 )
 from ..services.rule_engine import update_rule_and_version
 
@@ -55,6 +58,50 @@ def admin_login(payload: LoginRequest):
         access_token=token,
         username=payload.username.strip(),
         role="admin",
+    )
+
+
+@router.post("/auth/register", response_model=UserAuthResponse, status_code=status.HTTP_201_CREATED)
+def register_user(payload: RegisterRequest):
+    if "@" not in payload.email or "." not in payload.email.split("@")[-1]:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please enter a valid email address.",
+        )
+    if get_user_by_email(payload.email):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="An account with this email already exists.",
+        )
+    user = create_user(
+        full_name=payload.full_name,
+        email=payload.email,
+        password_hash=hash_password(payload.password),
+        role="user",
+    )
+    token = create_access_token(user["email"], role=user["role"])
+    return UserAuthResponse(
+        access_token=token,
+        full_name=user["full_name"],
+        email=user["email"],
+        role=user["role"],
+    )
+
+
+@router.post("/auth/user-login", response_model=UserAuthResponse)
+def login_user(payload: UserLoginRequest):
+    user = get_user_by_email(payload.email)
+    if not user or not verify_password(payload.password, user["password_hash"]):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email address or password.",
+        )
+    token = create_access_token(user["email"], role=user["role"])
+    return UserAuthResponse(
+        access_token=token,
+        full_name=user["full_name"],
+        email=user["email"],
+        role=user["role"],
     )
 
 

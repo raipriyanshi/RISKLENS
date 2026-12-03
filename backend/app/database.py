@@ -107,6 +107,15 @@ def init_db() -> None:
                 message TEXT NOT NULL,
                 created_at TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS users (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                full_name TEXT NOT NULL,
+                email TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'user',
+                created_at TEXT NOT NULL
+            );
             """
         )
 
@@ -336,3 +345,29 @@ def save_feedback(name: str, email: str, category: str, message: str) -> int:
             (name, email, category, message, utc_now_iso()),
         )
         return int(cur.lastrowid)
+
+
+def get_user_by_email(email: str) -> Optional[Dict[str, Any]]:
+    with get_connection() as conn:
+        row = conn.execute(
+            "SELECT id, full_name, email, password_hash, role, created_at FROM users WHERE LOWER(email) = ?",
+            (email.strip().lower(),),
+        ).fetchone()
+        return dict(row) if row else None
+
+
+def create_user(full_name: str, email: str, password_hash: str, role: str = "user") -> Dict[str, Any]:
+    now = utc_now_iso()
+    clean_email = email.strip().lower()
+    with get_connection() as conn:
+        cur = conn.execute(
+            "INSERT INTO users (full_name, email, password_hash, role, created_at) VALUES (?, ?, ?, ?, ?)",
+            (full_name.strip(), clean_email, password_hash, role, now),
+        )
+        return {
+            "id": int(cur.lastrowid),
+            "full_name": full_name.strip(),
+            "email": clean_email,
+            "role": role,
+            "created_at": now,
+        }

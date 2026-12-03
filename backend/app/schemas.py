@@ -191,6 +191,25 @@ class LoginResponse(BaseModel):
     role: str
 
 
+class RegisterRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=100)
+    email: str = Field(..., min_length=5, max_length=150)
+    password: str = Field(..., min_length=6, max_length=128)
+
+
+class UserLoginRequest(BaseModel):
+    email: str = Field(..., min_length=5, max_length=150)
+    password: str = Field(..., min_length=1, max_length=128)
+
+
+class UserAuthResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    full_name: str
+    email: str
+    role: str
+
+
 class FeedbackRequest(BaseModel):
     name: str = Field(..., min_length=2, max_length=100)
     email: str = Field(..., min_length=5, max_length=150)
