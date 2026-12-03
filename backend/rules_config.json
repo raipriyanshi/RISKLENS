@@ -1,0 +1,44 @@
+{
+  "trusted_domains": [
+    "google.com",
+    "github.com",
+    "microsoft.com",
+    "apple.com",
+    "amazon.com",
+    "paypal.com",
+    "wikipedia.org",
+    "onlinesbi.sbi",
+    "hdfcbank.com",
+    "icicibank.com"
+  ],
+  "blacklist_domains": [
+    "paypa1-secure-verify.xyz",
+    "sbi-kyc-update-alert.tk",
+    "microsoft-account-recovery-login.top",
+    "amazon-prize-claim-2026.click",
+    "hdfc-netbanking-verify.ml"
+  ],
+  "suspicious_keywords": [
+    "verify your account",
+    "account suspended",
+    "urgent action required",
+    "kyc update",
+    "claim your prize",
+    "congratulations you won",
+    "enter otp",
+    "confirm password",
+    "seed phrase",
+    "cvv"
+  ],
+  "suspicious_tlds": [
+    ".tk",
+    ".ml",
+    ".ga",
+    ".cf",
+    ".gq",
+    ".xyz",
+    ".top",
+    ".click",
+    ".work"
+  ]
+}

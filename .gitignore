@@ -1,11 +1,30 @@
+# Dependencies
 node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
 dist/
-.venv/
-__pycache__/
-*.pyc
+dist-ssr/
+*.local
+
+# Environment files
 .env
-.env.local
-backend/data/
+.env.*
+!.env.example
+
+# Python / Backend
+__pycache__/
+*.py[cod]
+*$py.class
 *.db
-*.log
+*.sqlite3
+.venv/
+venv/
+env/
+
+# IDE & OS
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
